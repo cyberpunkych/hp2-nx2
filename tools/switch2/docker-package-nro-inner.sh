@@ -65,7 +65,7 @@ aarch64-none-elf-strip -s "$STAGE/SurrealEngine.elf"
 
 NACP_TITLE="${SWITCH2_NACP_TITLE:-Harry Potter 2}"
 NRO_NAME="${SWITCH2_NRO_NAME:-Flipendo-HP2-Switch2.nro}"
-nacptool --create "$NACP_TITLE" "cyberpunkych" "1.11" "$STAGE/SurrealEngine.nacp"
+nacptool --create "$NACP_TITLE" "cyberpunkych" "1.0.3" "$STAGE/SurrealEngine.nacp"
 
 # Original SurrealEngine UI fonts. No HP1/HP2 game files.
 cp "$ROOT/src/engine/Resources/noto/NotoSans-Regular.ttf" "$ROMFS/fonts/"

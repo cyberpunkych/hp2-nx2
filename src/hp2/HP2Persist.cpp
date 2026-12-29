@@ -1,6 +1,8 @@
 #include "Precomp.h"
 #include "HP2.h"
+#include "HP2HubFiles.h"
 #include "KW.h"
+#include "KWSafeFile.h"
 #include "Engine.h"
 #include "Package/Package.h"
 #include "Package/PackageManager.h"
@@ -25,7 +27,6 @@
 #include <algorithm>
 #include <chrono>
 #include <cstring>
-#include <fstream>
 #include <map>
 #include <optional>
 
@@ -677,19 +678,6 @@ namespace HP2
 #endif
 			time = std::chrono::duration_cast<std::chrono::seconds>(sys.time_since_epoch()).count();
 		}
-
-		std::vector<fs::path> PersistentFiles(const fs::path& folder)
-		{
-			std::vector<fs::path> files;
-			std::error_code ec;
-			for (const auto& entry : fs::directory_iterator(folder, ec))
-			{
-				std::string name = Lower(entry.path().filename().string());
-				if (entry.is_regular_file(ec) && name.find("_pa.") != std::string::npos)
-					files.push_back(entry.path());
-			}
-			return files;
-		}
 	}
 
 	// IDA Engine.dll: ?SavePersistentActors@ULevel@@QAE_NABVFString@@@Z [HP2 0x103B9030]
@@ -738,8 +726,8 @@ namespace HP2
 
 		std::error_code ec;
 		fs::create_directories(path.parent_path(), ec);
-		std::ofstream file(path, std::ios::binary | std::ios::trunc);
-		if (!file || !file.write((const char*)w.buffer.data(), w.buffer.size()))
+		HubFileChanged(path);
+		if (!KW::WriteSaveFile(path, w.buffer.data(), w.buffer.size()))
 		{
 			LogMessage("*** Could not Save Persistent Actor file " + path.string() + ", CreateFileWriter had an error!!!!.");
 			return;
@@ -760,12 +748,7 @@ namespace HP2
 		fs::path path = PersistentFile(mapFile);
 
 		std::vector<uint8_t> data;
-		{
-			std::ifstream file(path, std::ios::binary);
-			if (file)
-				data.assign(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
-		}
-		if (data.empty())
+		if (!KW::ReadSaveFile(path, data))
 		{
 			LogMessage("*** Could not load Persistent Actor file " + path.string() + " (file is probably missing).");
 			return;
@@ -884,12 +867,7 @@ namespace HP2
 	// After a save: the slot folder's old *_pa.* files are deleted and the cache folder's copied in their place.
 	void SavePersistentActorCache()
 	{
-		fs::path folder = engine->packages->GetSaveFolderPath();
-		std::error_code ec;
-		for (const fs::path& file : PersistentFiles(folder))
-			fs::remove(file, ec);
-		for (const fs::path& file : PersistentFiles(CacheFolder()))
-			fs::copy_file(file, folder / file.filename(), fs::copy_options::overwrite_existing, ec);
+		HubFilesToSlot(engine->packages->GetSaveFolderPath(), CacheFolder());
 	}
 
 	// IDA Core.dll: ?LoadPersistentActorCache@@YAXXZ [HP2 Core 0x10157E20]
@@ -898,12 +876,6 @@ namespace HP2
 	// folder's copied in, so the hubs come back as they were at the save.
 	void LoadPersistentActorCache()
 	{
-		fs::path folder = engine->packages->GetSaveFolderPath();
-		std::error_code ec;
-		for (const fs::path& file : PersistentFiles(CacheFolder()))
-			fs::remove(file, ec);
-		fs::create_directories(CacheFolder(), ec);
-		for (const fs::path& file : PersistentFiles(folder))
-			fs::copy_file(file, CacheFolder() / file.filename(), fs::copy_options::overwrite_existing, ec);
+		HubFilesToCache(engine->packages->GetSaveFolderPath(), CacheFolder());
 	}
 }

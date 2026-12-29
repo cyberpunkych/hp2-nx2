@@ -12,11 +12,11 @@ A GitHub release for this port should contain only:
 
 | File | Purpose |
 | --- | --- |
-| `Flipendo-HP2-Switch2.nro` | Playable homebrew binary. SHA-256 `30b461f05fca1523de6eb5d673ca2b7043b855577bb6376f04c4ba7112df7f68` (26435408 bytes). Romfs inside the NRO holds original SurrealEngine UI resources (`SurrealEngine.pk3` and Noto fonts) and the copyright splash, not game data. |
+| `Flipendo-HP2-Switch2.nro` | Playable homebrew binary. SHA-256 `2476ac0840d9d4ff02ccae2a30c0ef497c321d42b02be825232a70cbc64213d9` (26464080 bytes). Romfs inside the NRO holds original SurrealEngine UI resources (`SurrealEngine.pk3` and Noto fonts) and the copyright splash, not game data. |
 | `SHA256SUMS` | Checksum of that NRO. |
 | `README.md` | These instructions. |
 
-Do not attach maps, packages, music, textures, movies, `Game.exe`, `HP2.exe`, or a dumped game folder.
+Do not attach maps, packages, music, textures, movies, `Game.exe`, or a dumped game folder.
 
 On launch this NRO shows an English copyright splash that names cyberpunkych and https://github.com/cyberpunkych/hp2-nx2. The splash stays until A is pressed and shows the prompt `Press A to continue`. That A leaves the splash and opens the HP2 front end: New Game, Load Game, Options, and Quit, with save slots. The homebrew icon is an original green drawing of a closed diary, a gold "2", and the title `Chamber of Secrets`. Neither image uses purchased game art.
 
@@ -28,7 +28,7 @@ Copy the install folder from a PC copy of **Harry Potter and the Chamber of Secr
 
 ```
 HP2/
-  System/     Game.exe or HP2.exe, *.u, *.ini, *.int
+  System/     Game.exe, *.u, *.ini, *.int
   Maps/       *.unr
   Textures/   *.utx
   Sounds/     *.uax
@@ -87,9 +87,11 @@ If `Settings.json` is missing, the NRO creates it with `"ShowFpsCounter": false`
 
 Log files stay off unless `Settings.json` has `"EnableLogging": true`. A missing `EnableLogging` field is treated as `false`. With the default, the NRO writes no `startup.log`, `SE-Log-LastRun.txt`, or crash log under `sdmc:/switch/flipendo2/`. Settings and saves are unchanged.
 
-Any `System/Game.exe` or `System/HP2.exe` is accepted. The Switch 2 build does not reject a Harry Potter install because the executable has a different checksum.
+The game executable must be `System/Game.exe`. No other name works, including `HP2.exe`. The checksum does not matter: the Switch 2 build does not reject a Harry Potter install because the executable has a different checksum.
 
 HP2 saves are written under the game folder's `Save/` directory, for example `sdmc:/switch/flipendo2/games/HP2/Save/`.
+
+Since 1.0.3 the castle and grounds keep opened chests and played scenes. Earlier versions saved the state of those levels as empty files. State that was already lost cannot be restored: those levels start fresh once, then keep their state.
 
 ## Run the NRO on Switch 2
 
@@ -102,7 +104,7 @@ HP2 saves are written under the game folder's `Save/` directory, for example `sd
 
 ```sh
 sha256sum Flipendo-HP2-Switch2.nro
-# 30b461f05fca1523de6eb5d673ca2b7043b855577bb6376f04c4ba7112df7f68
+# 2476ac0840d9d4ff02ccae2a30c0ef497c321d42b02be825232a70cbc64213d9
 ```
 
 Controls used on this port:
@@ -168,4 +170,4 @@ Do not commit game files. `.gitignore` already rejects `*.u`, `*.unr`, `*.utx`, 
 | `tools/switch2/release-art/` | Original copyright splash BMP and NRO icon JPEG |
 | `docs/` | Desktop docs plus Switch 2 port notes |
 
-Desktop Flipendo documentation remains in `CONTRIBUTING.md` and `docs/`. Switch 2 packaging notes are in `docs/NRO_PACKAGING.md` and `docs/PK3_PACKAGING.md`.
+Desktop Flipendo documentation remains in `CONTRIBUTING.md` and `docs/`. Switch 2 packaging notes are in `docs/NRO_PACKAGING.md` and `docs/PK3_PACKAGING.md`. Notes for porting a similar game are in [PORTING.md](https://github.com/cyberpunkych/hp2-nx2/blob/main/PORTING.md), in Russian in [PORTING.ru.md](https://github.com/cyberpunkych/hp2-nx2/blob/main/PORTING.ru.md).

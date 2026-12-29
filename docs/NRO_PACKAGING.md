@@ -13,7 +13,7 @@ bash tools/switch2/package-nro.sh
 The script:
 
 1. Refuses an AArch64 zipdir.
-2. Copies the linked ELF, strips the copy, writes a NACP (`Harry Potter` / `cyberpunkych` / `1.11`).
+2. Copies the linked ELF, strips the copy, writes a NACP (`Harry Potter` / `cyberpunkych` / `1.0.3`).
 3. Builds romfs from `src/engine/Resources/noto/`, `SurrealEngine.pk3`, and `tools/switch2/release-art/copyright-splash.bmp`.
 4. Runs `elf2nro --icon --nacp --romfsdir` with `tools/switch2/release-art/nro-icon.jpg` and checks the `NRO0` magic.
 5. Writes `dist/switch2/` with the NRO, pk3, Noto fonts, `SHA256SUMS`, and `MANIFEST.txt`.

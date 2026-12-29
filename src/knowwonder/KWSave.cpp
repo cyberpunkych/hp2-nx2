@@ -1,6 +1,7 @@
 #include "Precomp.h"
 #include "KW.h"
 #include "KWGame.h"
+#include "KWSafeFile.h"
 #include "HP2.h"
 #include "Packages/Engine/Actors/UActor.h"
 #include "Packages/Engine/Actors/Info/ULevelInfo.h"
@@ -427,9 +428,7 @@ namespace KW
 			thumbnail = FindIgnoringCase(folder, "Default.bmp");
 		if (thumbnail.empty())
 			return false;
-		std::error_code ec;
-		fs::copy_file(thumbnail, engine->packages->GetSaveFolderPath() / "Save0.bmp", fs::copy_options::overwrite_existing, ec);
-		return !ec;
+		return CopySaveFile(thumbnail, engine->packages->GetSaveFolderPath() / "Save0.bmp");
 	}
 
 	// The SaveGame console command, and HP2's queued saves (HP2::TickQueuedSave): LevelAction is LEVACT_Saving (2)
@@ -451,20 +450,24 @@ namespace KW
 		SwitchStartupLog("save progress returned slot=%d", slot);
 		// A failed save (a folder that can't be written) still ends the saving screen: the error used to leave
 		// LevelAction at LEVACT_Saving, and baseConsole kept drawing nearly_nick_40 over the game (issue #37).
+		bool saved = false;
 		try
 		{
 			engine->SaveGameToSlot(slot, description);
+			saved = true;
 		}
 		catch (const std::exception& e)
 		{
 			LogMessage("Could not save the game in " + engine->packages->GetSaveFolderPath().string() + ": " + e.what());
+			SwitchStartupLog("save failed: %s", e.what());
 		}
 		SwitchStartupLog("save write returned slot=%d", slot);
 		if (level)
 			level->LevelAction() = 0;
 		if (IsHP2())
 		{
-			HP2::SavePersistentActorCache();
+			if (saved) // else the slot keeps the hubs that belong to the save it still has
+				HP2::SavePersistentActorCache();
 			SetThumbnailForSaveSlot();
 			RaiseSaveEvent("PostSaveGame");
 		}
